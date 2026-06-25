@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Miss Martha’s English Class: Heal the World</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: { futuristic: { dark: '#0b0f19', panel: '#111827', accent: '#00f0ff' } }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #0b0f19;
+            color: #e2e8f0;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+        /* Futuristic Glowing Borders as requested */
+        .neon-border {
+            border: 2px solid #00f0ff;
+            box-shadow: 0 0 8px rgba(0, 240, 255, 0.6), inset 0 0 4px rgba(0, 240, 255, 0.2);
+            background-color: rgba(11, 15, 25, 0.8);
+            color: #fff;
+            transition: all 0.3s ease;
+        }
+        .neon-border:focus {
+            outline: none;
+            box-shadow: 0 0 15px rgba(0, 240, 255, 1), inset 0 0 8px rgba(0, 240, 255, 0.5);
+        }
+        
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0b0f19; }
+        ::-webkit-scrollbar-thumb { background: #00f0ff; border-radius: 4px; }
+
+        /* Memorama Card Styles */
+        .memory-card {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.5s;
+            cursor: pointer;
+        }
+        .memory-card.flip { transform: rotateY(180deg); }
+        .memory-card-front, .memory-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            padding: 5px;
+            text-align: center;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+        .memory-card-back {
+            background: linear-gradient(135deg, #1a202c, #2d3748);
+            border: 2px solid #00f0ff;
+            color: #00f0ff;
+            /* World Cup Theme styling for back */
+            background-image: url('data:image/svg+xml;utf8,<svg opacity="0.1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" stroke="%2300f0ff" stroke-width="2" fill="none"/><path d="M 30 40 L 70 40 M 30 60 L 70 60 M 40 30 L 40 70 M 60 30 L 60 70" stroke="%2300f0ff" stroke-width="2"/></svg>');
+            background-size: cover;
+        }
+        .memory-card-front {
+            background-color: #00f0ff;
+            color: #0b0f19;
+            transform: rotateY(180deg);
+            border: 2px solid #fff;
+        }
+
+        /* Video/Image Placeholders */
+        .media-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 2px solid #3b82f6;
+        }
+
+        /* Calendar Icon integration */
+        .date-container { position: relative; display: inline-block; width: 100%; }
+        .date-container i {
+            position: absolute; right: 15px; top: 50%; transform: translateY(-50%);
+            color: #00f0ff; pointer-events: none; font-size: 1.2rem;
+        }
+        input[type="date"]::-webkit-calendar-picker-indicator {
+            opacity: 0; cursor: pointer; width: 100%; height: 100%; position: absolute; top: 0; left: 0;
+        }
+
+        /* Buttons */
+        .btn-glow {
+            background: linear-gradient(90deg, #1e3a8a, #3b82f6);
+            border: 1px solid #00f0ff;
+            box-shadow: 0 0 10px rgba(59,130,246,0.5);
+            transition: all 0.3s ease;
+        }
+        .btn-glow:hover {
+            box-shadow: 0 0 20px rgba(0,240,255,0.8);
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col">
+
+    <!-- Progress Bar -->
+    <div class="fixed top-0 left-0 w-full h-2 bg-gray-800 z-50">
+        <div id="progress-bar" class="h-full bg-futuristic-accent transition-all duration-500 w-1/5 shadow-[0_0_10px_#00f0ff]"></div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="flex-grow container mx-auto px-4 py-10 max-w-5xl mt-4">
+        
+        <!-- HEADER -->
+        <header class="text-center mb-10">
+            <h1 class="text-4xl md:text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-futuristic-accent mb-4 drop-shadow-lg">
+                Miss Martha’s English Class: Heal the World
+            </h1>
+            
+            <div class="flex flex-col md:flex-row justify-center gap-6 mt-6 max-w-2xl mx-auto">
+                <div class="flex-1">
+                    <label class="block text-sm mb-1 text-blue-300">Student Name</label>
+                    <input type="text" id="student-name" placeholder="Type your name..." class="w-full p-3 rounded-md neon-border">
+                </div>
+                <div class="flex-1">
+                    <label class="block text-sm mb-1 text-blue-300">Select Date</label>
+                    <div class="date-container">
+                        <input type="date" id="student-date" class="w-full p-3 rounded-md neon-border appearance-none">
+                        <i class="fas fa-calendar-alt"></i>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- APP SCREENS -->
+        <main id="app-content">
+            
+            <!-- SCREEN 1: Home / Select Version -->
+            <section id="screen-home" class="screen-section active">
+                <div class="bg-futuristic-panel p-6 rounded-xl border border-gray-700 shadow-2xl text-center">
+                    <div class="media-container mb-6">
+                        <img src="image1.jpg" alt="Heal the World Cover" onerror="this.src='https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=800&q=80'" class="w-full h-auto object-cover max-h-64 brightness-150">
+                    </div>
+                    
+                    <h2 class="text-2xl font-bold mb-4">Choose Your Activity Level</h2>
+                    <p class="text-gray-400 mb-8">Select a version to start the interactive song activity. Make sure to enter your name and date above!</p>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <button onclick="startActivity('A')" class="btn-glow py-4 px-6 rounded-lg text-lg font-semibold flex flex-col items-center">
+                            <i class="fas fa-music text-3xl mb-2 text-blue-200"></i>
+                            Version A
+                            <span class="text-xs text-blue-200 mt-1 font-normal">Dropdown Choices (Every 15th Word)</span>
+                        </button>
+                        <button onclick="startActivity('B')" class="btn-glow py-4 px-6 rounded-lg text-lg font-semibold flex flex-col items-center">
+                            <i class="fas fa-keyboard text-3xl mb-2 text-blue-200"></i>
+                            Version B
+                            <span class="text-xs text-blue-200 mt-1 font-normal">Word Bank & Typing (Every 25th Word)</span>
+                        </button>
+                        <button onclick="startActivity('C')" class="btn-glow py-4 px-6 rounded-lg text-lg font-semibold flex flex-col items-center">
+                            <i class="fas fa-brain text-3xl mb-2 text-blue-200"></i>
+                            Version C
+                            <span class="text-xs text-blue-200 mt-1 font-normal">Challenge Typing (Every 30th Word)</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SCREEN 2: Song Activity -->
+            <section id="screen-song" class="screen-section hidden">
+                
+                <!-- Tools & Media Row -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                    <!-- Video Player -->
+                    <div class="bg-futuristic-panel p-4 rounded-xl border border-gray-700">
+                        <h3 class="text-xl font-bold mb-2 text-blue-400"><i class="fas fa-play-circle mr-2"></i>Music Video</h3>
+                        <div class="media-container bg-black flex items-center justify-center" style="aspect-ratio: 16/9;">
+                            <video src="video1.mp4" controls class="w-full h-full object-cover">
+                                Your browser does not support HTML video.
+                            </video>
+                            <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                                <i class="fas fa-film text-4xl text-gray-600 mb-2"></i>
+                                <p class="text-gray-400 text-sm">video1.mp4 placeholder</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Translation Box -->
+                    <div class="bg-futuristic-panel p-4 rounded-xl border border-gray-700 flex flex-col">
+                        <h3 class="text-xl font-bold mb-2 text-blue-400"><i class="fas fa-language mr-2"></i>English to Spanish Dictionary</h3>
+                        <p class="text-sm text-gray-400 mb-2">Type a word from the song to see its translation and a sample sentence.</p>
+                        <div class="flex gap-2 mb-4">
+                            <input type="text" id="trans-input" placeholder="e.g., world, heal, love..." class="flex-grow p-2 rounded neon-border bg-gray-900 text-white">
+                            <button onclick="translateWord()" class="bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded font-bold neon-border">Search</button>
+                        </div>
+                        <div id="trans-result" class="flex-grow bg-gray-900 border border-gray-700 rounded p-4 overflow-y-auto text-sm hidden">
+                            <!-- Translation results injected here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Word Bank (Only for Version B) -->
+                <div id="word-bank-container" class="hidden bg-futuristic-panel p-4 rounded-xl border border-gray-700 mb-8">
+                    <h3 class="text-lg font-bold text-futuristic-accent mb-2">Word Bank:</h3>
+                    <div id="word-bank" class="flex flex-wrap gap-2"></div>
+                </div>
+
+                <!-- Lyrics Area -->
+                <div class="bg-futuristic-panel p-6 md:p-10 rounded-xl border border-gray-700 shadow-2xl relative">
+                    <h2 class="text-3xl font-bold mb-6 text-center text-white">
+                        <span id="activity-title">Version A: Heal the World</span>
+                    </h2>
+                    
+                    <div id="lyrics-container" class="text-lg md:text-xl leading-loose space-y-4 font-light tracking-wide text-gray-200">
+                        <!-- Lyrics generated via JS -->
+                    </div>
+
+                    <div id="song-feedback" class="mt-6 hidden p-4 rounded bg-gray-800 border-l-4 border-blue-500"></div>
+
+                    <!-- Controls -->
+                    <div class="mt-10 flex flex-col sm:flex-row justify-between items-center gap-4 border-t border-gray-700 pt-6">
+                        <button onclick="goBack('screen-home')" class="px-6 py-2 rounded bg-gray-700 hover:bg-gray-600 text-white font-semibold transition">
+                            <i class="fas fa-arrow-left mr-2"></i> Back
+                        </button>
+                        
+                        <button id="btn-check-song" onclick="checkSongAnswers()" class="px-8 py-3 rounded-full btn-glow text-white font-bold text-lg">
+                            Check Answers <i class="fas fa-check-circle ml-2"></i>
+                        </button>
+
+                        <button id="btn-next-act2" onclick="navigateTo('screen-memorama', 50)" class="hidden px-6 py-2 rounded bg-green-600 hover:bg-green-500 text-white font-semibold shadow-[0_0_10px_#22c55e] transition">
+                            Go to Activity 2 <i class="fas fa-arrow-right ml-2"></i>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SCREEN 3: Activity 2 - Memorama -->
+            <section id="screen-memorama" class="screen-section hidden">
+                <div class="bg-futuristic-panel p-6 md:p-10 rounded-xl border border-gray-700 shadow-2xl text-center">
+                    <h2 class="text-3xl font-bold mb-2 text-white">Activity 2: Soccer World Cup 2026 Memory Game</h2>
+                    <p class="text-gray-400 mb-8">Find the matching pairs of 15 keywords from the song. (<span id="moves-count">0</span> moves)</p>
+                    
+                    <!-- 6x5 Grid for 30 cards -->
+                    <div id="memorama-grid" class="grid grid-cols-5 sm:grid-cols-6 gap-2 md:gap-4 max-w-4xl mx-auto">
+                        <!-- Cards generated via JS -->
+                    </div>
+
+                    <div id="memo-feedback" class="mt-6 text-xl font-bold text-green-400 hidden">All pairs found! Excellent job!</div>
+
+                    <!-- Controls -->
+                    <div class="mt-10 flex flex-col sm:flex-row justify-between items-center gap-4 border-t border-gray-700 pt-6">
+                        <button onclick="goBack('screen-song')" class="px-6 py-2 rounded bg-gray-700 hover:bg-gray-600 text-white font-semibold transition">
+                            <i class="fas fa-arrow-left mr-2"></i> Back
+                        </button>
+                        
+                        <button onclick="renderMemorama()" class="px-6 py-2 rounded bg-blue-600 hover:bg-blue-500 text-white font-semibold transition">
+                            <i class="fas fa-redo mr-2"></i> Redo Game
+                        </button>
+
+                        <button id="btn-next-act3" onclick="navigateTo('screen-memorama-2', 75)" class="px-6 py-2 rounded bg-green-600 hover:bg-green-500 text-white font-semibold shadow-[0_0_10px_#22c55e] transition">
+                            Go to Activity 3 <i class="fas fa-arrow-right ml-2"></i>
+                        </button>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- SCREEN 4: Activity 3 - Memorama 2 -->
+            <section id="screen-memorama-2" class="screen-section hidden">
+                <div class="bg-futuristic-panel p-6 md:p-10 rounded-xl border border-gray-700 shadow-2xl text-center">
+                    <h2 class="text-3xl font-bold mb-2 text-white">Activity 3: Quick Memory Game</h2>
+                    <p class="text-gray-400 mb-8">Find the matching pairs of 8 more keywords from the song. (<span id="moves-count-2">0</span> moves)</p>
+                    
+                    <!-- Grid for 16 cards (8 pairs) -->
+                    <div id="memorama-grid-2" class="grid grid-cols-4 sm:grid-cols-4 gap-2 md:gap-4 max-w-2xl mx-auto">
+                        <!-- Cards generated via JS -->
+                    </div>
+
+                    <div id="memo-feedback-2" class="mt-6 text-xl font-bold text-green-400 hidden">All pairs found! Excellent job!</div>
+
+                    <!-- Controls -->
+                    <div class="mt-10 flex flex-col sm:flex-row justify-between items-center gap-4 border-t border-gray-700 pt-6">
+                        <button onclick="goBack('screen-memorama')" class="px-6 py-2 rounded bg-gray-700 hover:bg-gray-600 text-white font-semibold transition">
+                            <i class="fas fa-arrow-left mr-2"></i> Back
+                        </button>
+                        
+                        <button onclick="renderMemorama2()" class="px-6 py-2 rounded bg-blue-600 hover:bg-blue-500 text-white font-semibold transition">
+                            <i class="fas fa-redo mr-2"></i> Redo Game
+                        </button>
+
+                        <button id="btn-next-eval" onclick="navigateTo('screen-evaluation', 90)" class="hidden px-6 py-2 rounded bg-green-600 hover:bg-green-500 text-white font-semibold shadow-[0_0_10px_#22c55e] transition">
+                            Go to Evaluation <i class="fas fa-arrow-right ml-2"></i>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SCREEN 5: Evaluation -->
+            <section id="screen-evaluation" class="screen-section hidden">
+                <div class="bg-futuristic-panel p-6 md:p-10 rounded-xl border border-gray-700 shadow-2xl">
+                    <h2 class="text-3xl font-bold mb-6 text-center text-white">Self-Evaluation & Metacognition</h2>
+                    
+                    <div class="mb-8">
+                        <h3 class="text-xl font-semibold mb-4 text-futuristic-accent">Rate your experience (1 = Strongly Disagree, 5 = Strongly Agree):</h3>
+                        <div id="likert-container" class="space-y-4">
+                            <!-- JS Generated Likert -->
+                        </div>
+                    </div>
+
+                    <div class="mb-8">
+                        <h3 class="text-xl font-semibold mb-2 text-futuristic-accent">Metacognitive Reflection</h3>
+                        <p class="text-sm text-gray-400 mb-2">What was the most challenging part of these activities, and how did you overcome it?</p>
+                        <textarea id="metacognition-text" rows="4" class="w-full p-4 rounded-lg neon-border bg-gray-900 text-white" placeholder="Type your reflection here..."></textarea>
+                    </div>
+
+                    <!-- Controls -->
+                    <div class="flex justify-between items-center border-t border-gray-700 pt-6">
+                        <button onclick="goBack('screen-memorama-2')" class="px-6 py-2 rounded bg-gray-700 hover:bg-gray-600 text-white font-semibold transition">
+                            <i class="fas fa-arrow-left mr-2"></i> Back
+                        </button>
+                        
+                        <button onclick="submitAll()" class="px-8 py-3 rounded-full bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white font-bold text-lg shadow-[0_0_15px_#d946ef] transition transform hover:scale-105">
+                            Submit All Answers <i class="fas fa-paper-plane ml-2"></i>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SCREEN 6: Results -->
+            <section id="screen-results" class="screen-section hidden">
+                <div class="bg-futuristic-panel p-6 md:p-10 rounded-xl border border-gray-700 shadow-2xl">
+                    <div class="text-center mb-10">
+                        <h2 class="text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-green-400 to-blue-500 mb-2">Final Results</h2>
+                        <p id="result-student-info" class="text-xl text-gray-300"></p>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-10 items-center mb-10">
+                        <div>
+                            <canvas id="resultsChart" width="400" height="400"></canvas>
+                        </div>
+                        <div id="score-summary" class="bg-gray-900 p-6 rounded-xl border border-gray-700 text-center flex flex-col justify-center h-full">
+                            <h3 class="text-2xl font-bold mb-4 text-blue-400">Overall Score</h3>
+                            <div class="text-6xl font-black mb-4 text-futuristic-accent" id="final-percentage">0%</div>
+                            <p id="final-feedback-msg" class="text-lg text-gray-300 italic"></p>
+                        </div>
+                    </div>
+
+                    <div class="mb-10">
+                        <h3 class="text-2xl font-bold mb-4 text-futuristic-accent border-b border-gray-700 pb-2"><i class="fas fa-lightbulb text-yellow-400 mr-2"></i> 8 Specific Recommendations</h3>
+                        <ul id="recommendations-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <!-- Injected via JS -->
+                        </ul>
+                    </div>
+
+                    <div class="text-center mt-10 border-t border-gray-700 pt-8">
+                        <button onclick="location.reload()" class="btn-glow px-8 py-3 rounded-full text-white font-bold text-lg">
+                            <i class="fas fa-redo mr-2"></i> Do the Activity Again
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+        
+        <!-- Footer -->
+        <footer class="mt-12 text-center text-gray-500 text-sm pb-6">
+            &copy; 2026 Miss Martha’s English Class. All rights reserved. Interactive Web App.
+        </footer>
+    </div>
+
+    <!-- MAIN JAVASCRIPT LOGIC -->
+    <script>
+        /* --- STATE VARIABLES --- */
+        let state = {
+            name: '',
+            date: '',
+            version: '',
+            songAnswers: [], // Stores expected correct words {id, word, index}
+            songChecked: false,
+            songScore: { correct: 0, total: 0 },
+            memoScore: { moves: 0, matched: 0, totalPairs: 15 },
+            memoChecked: false,
+            memo2Score: { moves: 0, matched: 0, totalPairs: 8 },
+            memo2Checked: false
+        };
+
+        const rawLyrics = `Think about, um, the generations and
+Say we wanna make it a better place for our children
+And our children's children, so that they
+They, they know it's a better world for them
+And think if they can make it a better place
+There's a place in your heart, and I know that it is love
+And this place could be much brighter than tomorrow
+And if you really try, you'll find there's no need to cry
+In this place, you'll feel there's no hurt or sorrow
+There are ways to get there
+If you care enough for the living
+Make a little space
+Make a better place
+Heal the world
+Make it a better place
+For you and for me and the entire human race
+There are people dying
+If you care enough for the living
+Make a better place for you and for me
+If you want to know why
+There's a love that cannot lie
+Love is strong, it only cares for joyful giving
+If we try, we shall see
+In this bliss we cannot feel
+Fear or dread, we stop existing and start living
+Then it feels that always
+Love's enough for us growing
+Make a better world
+Make a better world
+Heal the world
+Make it a better place
+For you and for me and the entire human race
+There are people dying
+If you care enough for the living
+Make a better place for you and for me
+And the dream we were conceived in will reveal a joyful face
+And the world we once believed in will shine again in grace
+Then why do we keep strangling life, wound this Earth, crucify its soul?
+Though it's plain to see this world is heavenly
+Be God's glow
+We could fly so high
+Let our spirits never die
+In my heart, I feel you are all my brothers
+Create a world with no fear
+Together we'll cry happy tears
+See the nations turn their swords into plowshares
+We could really get there
+If you cared enough for the living
+Make a little space
+To make a better place
+Heal the world
+Make it a better place
+For you and for me and the entire human race
+There are people dying
+If you care enough for the living
+Make a better place for you and for me
+Heal the world
+Make it a better place
+For you and for me and the entire human race
+There are people dying
+If you care enough for the living
+Make a better place for you and for me
+Heal the world
+Make it a better place
+For you and for me and the entire human race
+There are people dying
+If you care enough for the living
+Make a better place for you and for me
+There are people dying
+If you care enough for the living
+Make a better place for you and for me
+There are people dying
+If you care enough for the living
+Make a better place for you and for me
+You and for me (make a better place)
+You and for me (make a better place)
+You and for me (make a better place)
+You and for me (heal the world we live in)
+You and for me (save it for our children)
+You and for me (heal the world we live in)
+You and for me (save it for our children)
+You and for me (heal the world we live in)
+You and for me (save it for our children)
+You and for me (heal the world we live in)
+You and for me (save it for our children)`;
+
+        // Dictionary Data
+        const dictionary = {
+            "world": { es: "mundo", ex: "We need to heal the world." },
+            "children": { es: "niños", ex: "Save it for our children." },
+            "love": { es: "amor", ex: "I know that it is love." },
+            "place": { es: "lugar", ex: "Make a better place." },
+            "heart": { es: "corazón", ex: "There's a place in your heart." },
+            "living": { es: "viviendo / los vivos", ex: "If you care enough for the living." },
+            "space": { es: "espacio", ex: "Make a little space." },
+            "heal": { es: "sanar", ex: "Heal the world." },
+            "human": { es: "humano", ex: "The entire human race." },
+            "race": { es: "raza", ex: "The entire human race." },
+            "dying": { es: "muriendo", ex: "There are people dying." },
+            "joyful": { es: "alegre", ex: "It only cares for joyful giving." },
+            "fear": { es: "miedo", ex: "Create a world with no fear." },
+            "heavenly": { es: "celestial", ex: "This world is heavenly." },
+            "spirits": { es: "espíritus", ex: "Let our spirits never die." }
+        };
+
+        const memoWords = ["world", "children", "love", "place", "heart", "living", "space", "heal", "human", "race", "dying", "joyful", "fear", "heavenly", "spirits"];
+        const memo2Words = ["dream", "grace", "earth", "soul", "glow", "fly", "high", "nations"];
+
+        const likertQuestions = [
+            "I found the vocabulary in the song easy to understand.",
+            "The translation dictionary helped me learn new words.",
+            "I could easily identify the missing words in the lyrics.",
+            "The memory game helped reinforce the vocabulary.",
+            "I felt comfortable using this digital worksheet.",
+            "I understand the message of the song 'Heal the World'."
+        ];
+
+        /* --- NAVIGATION & UTILS --- */
+        function updateProgress(percent) {
+            document.getElementById('progress-bar').style.width = percent + '%';
+        }
+
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function hideAllScreens() {
+            document.querySelectorAll('.screen-section').forEach(el => el.classList.add('hidden'));
+        }
+
+        function navigateTo(screenId, progress) {
+            hideAllScreens();
+            document.getElementById(screenId).classList.remove('hidden');
+            updateProgress(progress);
+            scrollToTop();
+        }
+
+        function goBack(screenId) {
+            // Estimate progress based on screen
+            let prog = 20;
+            if(screenId === 'screen-song') prog = 35;
+            if(screenId === 'screen-memorama') prog = 50;
+            if(screenId === 'screen-memorama-2') prog = 75;
+            navigateTo(screenId, prog);
+        }
+
+        /* --- DICTIONARY --- */
+        function translateWord() {
+            const input = document.getElementById('trans-input').value.toLowerCase().trim();
+            const resDiv = document.getElementById('trans-result');
+            resDiv.classList.remove('hidden');
+            
+            if(!input) {
+                resDiv.innerHTML = `<span class="text-red-400">Please enter a word to search.</span>`;
+                return;
+            }
+
+            // Remove punctuation for search
+            const cleanInput = input.replace(/[.,\/#!$%\^&\*;:{}=\-_`~()]/g,"");
+            const wordData = dictionary[cleanInput];
+            
+            if(wordData) {
+                resDiv.innerHTML = `
+                    <div class="text-lg font-bold text-futuristic-accent capitalize">${cleanInput}</div>
+                    <div class="text-white mb-2"><span class="text-blue-400 font-semibold">Spanish:</span> ${wordData.es}</div>
+                    <div class="text-gray-300 italic"><span class="text-blue-400 font-semibold not-italic">Example:</span> "${wordData.ex}"</div>
+                `;
+            } else {
+                resDiv.innerHTML = `
+                    <div class="text-yellow-400 font-semibold">Translation not found in offline dictionary.</div>
+                    <div class="text-sm text-gray-400">Try common words from the song like: heal, world, love, children.</div>
+                `;
+            }
+        }
+
+        /* --- ACTIVITY 1: SONG GENERATION --- */
+        function cleanWord(w) {
+            return w.replace(/[.,()?!]/g, ""); // Strip punctuation for comparison
+        }
+
+        function getPunctuationSuffix(w) {
+            const match = w.match(/[.,()?!]+$/);
+            return match ? match[0] : "";
+        }
+        function getPunctuationPrefix(w) {
+            const match = w.match(/^[.,()?!]+/);
+            return match ? match[0] : "";
+        }
+
+        function shuffle(array) {
+            let currentIndex = array.length,  randomIndex;
+            while (currentIndex != 0) {
+                randomIndex = Math.floor(Math.random() * currentIndex);
+                currentIndex--;
+                [array[currentIndex], array[randomIndex]] = [array[randomIndex], array[currentIndex]];
+            }
+            return array;
+        }
+
+        function startActivity(version) {
+            const nameInput = document.getElementById('student-name').value.trim();
+            const dateInput = document.getElementById('student-date').value;
+            
+            if(!nameInput || !dateInput) {
+                alert("Please enter your name and select a date before starting!");
+                return;
+            }
+            state.name = nameInput;
+            state.date = dateInput;
+            state.version = version;
+            
+            document.getElementById('activity-title').innerText = `Version ${version}: Heal the World`;
+            
+            let nth = 15; // default A
+            if(version === 'B') nth = 25;
+            if(version === 'C') nth = 30;
+
+            generateLyrics(nth, version);
+            
+            if(!state.memoChecked) renderMemorama(); // Prep memorama
+            if(!state.memo2Checked) renderMemorama2(); // Prep memorama 2
+            renderEvaluation(); // Prep eval
+            
+            navigateTo('screen-song', 35);
+        }
+
+        function generateLyrics(nth, version) {
+            state.songAnswers = [];
+            state.songChecked = false;
+            
+            const container = document.getElementById('lyrics-container');
+            const lines = rawLyrics.split('\n');
+            
+            let wordCount = 0;
+            let htmlOut = '';
+            let wordBankList = [];
+
+            // Get a list of all clean words for random dropdown generation (Version A)
+            const allWords = rawLyrics.split(/\s+/).map(w => cleanWord(w).toLowerCase()).filter(w => w.length > 2);
+
+            lines.forEach((line, lineIdx) => {
+                let tokens = line.split(' ');
+                let lineHtml = '<p class="mb-2">';
+                
+                tokens.forEach((token, tokIdx) => {
+                    if (token.trim() === '') return;
+                    wordCount++;
+                    
+                    const pureWord = cleanWord(token);
+                    const prefix = getPunctuationPrefix(token);
+                    const suffix = getPunctuationSuffix(token);
+
+                    if (wordCount % nth === 0 && pureWord.length > 0) {
+                        const inputId = `song-input-${state.songAnswers.length}`;
+                        state.songAnswers.push({ id: inputId, word: pureWord.toLowerCase() });
+                        
+                        let inputHtml = '';
+                        
+                        if (version === 'A') {
+                            // Version A: Dropdown with 2 options
+                            let option2 = allWords[Math.floor(Math.random() * allWords.length)];
+                            while(option2 === pureWord.toLowerCase()) {
+                                option2 = allWords[Math.floor(Math.random() * allWords.length)];
+                            }
+                            let options = [pureWord, option2];
+                            options = shuffle(options);
+                            
+                            inputHtml = `<select id="${inputId}" class="mx-1 bg-gray-900 neon-border rounded px-2 py-1 text-white font-bold inline-block">
+                                <option value="">---</option>
+                                <option value="${options[0]}">${options[0]}</option>
+                                <option value="${options[1]}">${options[1]}</option>
+                            </select>`;
+                        } else {
+                            // Version B & C: Text input
+                            if(version === 'B') wordBankList.push(pureWord.toLowerCase());
+                            inputHtml = `<input type="text" id="${inputId}" class="mx-1 w-24 bg-gray-900 neon-border rounded px-2 py-1 text-center text-white font-bold inline-block" placeholder="...">`;
+                        }
+
+                        lineHtml += `${prefix}${inputHtml}${suffix} `;
+                    } else {
+                        lineHtml += `${token} `;
+                    }
+                });
+                lineHtml += '</p>';
+                htmlOut += lineHtml;
+            });
+            
+            container.innerHTML = htmlOut;
+            state.songScore.total = state.songAnswers.length;
+
+            // Handle Word Bank for Version B
+            const bankContainer = document.getElementById('word-bank-container');
+            const bankDiv = document.getElementById('word-bank');
+            if(version === 'B') {
+                bankContainer.classList.remove('hidden');
+                wordBankList = shuffle(wordBankList);
+                bankDiv.innerHTML = wordBankList.map(w => `<span class="bg-gray-800 text-blue-300 px-3 py-1 rounded-full border border-blue-500 font-semibold">${w}</span>`).join('');
+            } else {
+                bankContainer.classList.add('hidden');
+            }
+
+            // Reset buttons
+            document.getElementById('btn-check-song').classList.remove('hidden');
+            document.getElementById('btn-next-act2').classList.add('hidden');
+            document.getElementById('song-feedback').classList.add('hidden');
+        }
+
+        function checkSongAnswers() {
+            if(state.songChecked) return;
+            
+            let correctCount = 0;
+            state.songAnswers.forEach(ans => {
+                const el = document.getElementById(ans.id);
+                const userVal = cleanWord(el.value).toLowerCase().trim();
+                
+                el.disabled = true; // Lock answer
+                
+                if (userVal === ans.word) {
+                    correctCount++;
+                    el.classList.replace('neon-border', 'border-2');
+                    el.classList.add('border-green-500', 'bg-green-900', 'text-green-100');
+                    el.style.boxShadow = '0 0 10px rgba(34, 197, 94, 0.8)';
+                } else {
+                    el.classList.replace('neon-border', 'border-2');
+                    el.classList.add('border-red-500', 'bg-red-900', 'text-red-100');
+                    el.style.boxShadow = '0 0 10px rgba(239, 68, 68, 0.8)';
+                    
+                    // Add explanation span right after the input
+                    const expl = document.createElement('span');
+                    expl.className = "text-xs text-red-400 ml-1 italic block sm:inline";
+                    expl.innerText = `(Correct: ${ans.word})`;
+                    el.parentNode.insertBefore(expl, el.nextSibling);
+                }
+            });
+            
+            state.songScore.correct = correctCount;
+            state.songChecked = true;
+            
+            const fb = document.getElementById('song-feedback');
+            fb.classList.remove('hidden');
+            fb.innerHTML = `<h4 class="font-bold text-lg mb-1">Activity 1 Complete!</h4>
+                            <p>You scored ${correctCount} out of ${state.songScore.total}. Proceed to Activity 2.</p>`;
+            
+            document.getElementById('btn-check-song').classList.add('hidden');
+            document.getElementById('btn-next-act2').classList.remove('hidden');
+        }
+
+        /* --- ACTIVITY 2: MEMORAMA 1 --- */
+        let memoCards = [];
+        let flippedCards = [];
+        let matchedPairs = 0;
+        let lockBoard = false;
+
+        function renderMemorama() {
+            resetBoard(); // Reset variables in case they click redo mid-flip
+            
+            const grid = document.getElementById('memorama-grid');
+            grid.innerHTML = '';
+            
+            // Create pairs
+            let deck = [...memoWords, ...memoWords];
+            deck = shuffle(deck);
+            
+            deck.forEach((word, index) => {
+                const card = document.createElement('div');
+                card.classList.add('memory-card');
+                card.dataset.word = word;
+                
+                card.innerHTML = `
+                    <div class="memory-card-back">⚽ 2026</div>
+                    <div class="memory-card-front">${word}</div>
+                `;
+                
+                card.addEventListener('click', flipCard);
+                grid.appendChild(card);
+            });
+            
+            matchedPairs = 0;
+            state.memoScore.moves = 0;
+            document.getElementById('moves-count').innerText = 0;
+            document.getElementById('memo-feedback').classList.add('hidden');
+        }
+
+        function flipCard() {
+            if (lockBoard) return;
+            if (this === flippedCards[0]) return;
+            
+            this.classList.add('flip');
+            
+            if (!flippedCards[0]) {
+                flippedCards[0] = this;
+                return;
+            }
+            
+            flippedCards[1] = this;
+            state.memoScore.moves++;
+            document.getElementById('moves-count').innerText = state.memoScore.moves;
+            
+            checkForMatch();
+        }
+
+        function checkForMatch() {
+            let isMatch = flippedCards[0].dataset.word === flippedCards[1].dataset.word;
+            isMatch ? disableCards() : unflipCards();
+        }
+
+        function disableCards() {
+            flippedCards[0].removeEventListener('click', flipCard);
+            flippedCards[1].removeEventListener('click', flipCard);
+            matchedPairs++;
+            
+            resetBoard();
+            
+            if(matchedPairs === 15) {
+                document.getElementById('memo-feedback').classList.remove('hidden');
+                state.memoScore.matched = matchedPairs;
+                state.memoChecked = true;
+            }
+        }
+
+        function unflipCards() {
+            lockBoard = true;
+            setTimeout(() => {
+                flippedCards[0].classList.remove('flip');
+                flippedCards[1].classList.remove('flip');
+                resetBoard();
+            }, 1000);
+        }
+
+        function resetBoard() {
+            [flippedCards, lockBoard] = [[], false];
+        }
+
+        /* --- ACTIVITY 3: MEMORAMA 2 --- */
+        let flippedCards2 = [];
+        let matchedPairs2 = 0;
+        let lockBoard2 = false;
+
+        function renderMemorama2() {
+            resetBoard2(); // Reset variables in case they click redo mid-flip
+            
+            const grid = document.getElementById('memorama-grid-2');
+            grid.innerHTML = '';
+            
+            let deck = [...memo2Words, ...memo2Words];
+            deck = shuffle(deck);
+            
+            deck.forEach((word) => {
+                const card = document.createElement('div');
+                card.classList.add('memory-card');
+                card.dataset.word = word;
+                
+                card.innerHTML = `
+                    <div class="memory-card-back">⚽ 2026</div>
+                    <div class="memory-card-front">${word}</div>
+                `;
+                
+                card.addEventListener('click', flipCard2);
+                grid.appendChild(card);
+            });
+            
+            matchedPairs2 = 0;
+            state.memo2Score.moves = 0;
+            document.getElementById('moves-count-2').innerText = 0;
+            document.getElementById('btn-next-eval').classList.add('hidden');
+            document.getElementById('memo-feedback-2').classList.add('hidden');
+        }
+
+        function flipCard2() {
+            if (lockBoard2) return;
+            if (this === flippedCards2[0]) return;
+            
+            this.classList.add('flip');
+            
+            if (!flippedCards2[0]) {
+                flippedCards2[0] = this;
+                return;
+            }
+            
+            flippedCards2[1] = this;
+            state.memo2Score.moves++;
+            document.getElementById('moves-count-2').innerText = state.memo2Score.moves;
+            
+            checkForMatch2();
+        }
+
+        function checkForMatch2() {
+            let isMatch = flippedCards2[0].dataset.word === flippedCards2[1].dataset.word;
+            isMatch ? disableCards2() : unflipCards2();
+        }
+
+        function disableCards2() {
+            flippedCards2[0].removeEventListener('click', flipCard2);
+            flippedCards2[1].removeEventListener('click', flipCard2);
+            matchedPairs2++;
+            
+            resetBoard2();
+            
+            if(matchedPairs2 === 8) {
+                document.getElementById('memo-feedback-2').classList.remove('hidden');
+                document.getElementById('btn-next-eval').classList.remove('hidden');
+                state.memo2Score.matched = matchedPairs2;
+                state.memo2Checked = true;
+            }
+        }
+
+        function unflipCards2() {
+            lockBoard2 = true;
+            setTimeout(() => {
+                flippedCards2[0].classList.remove('flip');
+                flippedCards2[1].classList.remove('flip');
+                resetBoard2();
+            }, 1000);
+        }
+
+        function resetBoard2() {
+            [flippedCards2, lockBoard2] = [[], false];
+        }
+
+        /* --- EVALUATION --- */
+        function renderEvaluation() {
+            const container = document.getElementById('likert-container');
+            container.innerHTML = likertQuestions.map((q, i) => `
+                <div class="bg-gray-800 p-4 rounded-lg border border-gray-700">
+                    <p class="mb-3 font-semibold">${i+1}. ${q}</p>
+                    <div class="flex justify-between max-w-md mx-auto">
+                        <label class="flex flex-col items-center cursor-pointer">
+                            <span class="text-xs mb-1">1</span>
+                            <input type="radio" name="q${i}" value="1" class="form-radio text-blue-500 h-5 w-5">
+                        </label>
+                        <label class="flex flex-col items-center cursor-pointer">
+                            <span class="text-xs mb-1">2</span>
+                            <input type="radio" name="q${i}" value="2" class="form-radio text-blue-500 h-5 w-5">
+                        </label>
+                        <label class="flex flex-col items-center cursor-pointer">
+                            <span class="text-xs mb-1">3</span>
+                            <input type="radio" name="q${i}" value="3" class="form-radio text-blue-500 h-5 w-5" checked>
+                        </label>
+                        <label class="flex flex-col items-center cursor-pointer">
+                            <span class="text-xs mb-1">4</span>
+                            <input type="radio" name="q${i}" value="4" class="form-radio text-blue-500 h-5 w-5">
+                        </label>
+                        <label class="flex flex-col items-center cursor-pointer">
+                            <span class="text-xs mb-1">5</span>
+                            <input type="radio" name="q${i}" value="5" class="form-radio text-blue-500 h-5 w-5">
+                        </label>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        /* --- SUBMIT & RESULTS --- */
+        function submitAll() {
+            // Force check if user skipped pressing check buttons
+            if(!state.songChecked) checkSongAnswers();
+            state.memoScore.matched = matchedPairs; // Capture partial memorama 1 if needed
+            state.memo2Score.matched = matchedPairs2; // Capture partial memorama 2 if needed
+            
+            generateResults();
+            navigateTo('screen-results', 100);
+        }
+
+        function generateResults() {
+            document.getElementById('result-student-info').innerHTML = `
+                <span class="font-bold text-white">${state.name}</span> | Date: <span class="font-bold text-white">${state.date}</span> | Version: <span class="font-bold text-white">${state.version}</span>
+            `;
+
+            const sCorrect = state.songScore.correct;
+            const sTotal = state.songScore.total || 1;
+            
+            const mMatched = state.memoScore.matched;
+            const mTotal = state.memoScore.totalPairs;
+            
+            const m2Matched = state.memo2Score.matched;
+            const m2Total = state.memo2Score.totalPairs;
+            
+            // Calculate overall score: 40% song, 30% memorama 1, 30% memorama 2
+            const songPercent = (sCorrect / sTotal) * 100;
+            const memoPercent = (mMatched / mTotal) * 100;
+            const memo2Percent = (m2Matched / m2Total) * 100;
+            const overall = Math.round((songPercent * 0.4) + (memoPercent * 0.3) + (memo2Percent * 0.3));
+            
+            const percDiv = document.getElementById('final-percentage');
+            percDiv.innerText = `${overall}%`;
+            
+            const fbMsg = document.getElementById('final-feedback-msg');
+            if (overall >= 90) {
+                percDiv.classList.add('text-green-400');
+                fbMsg.innerText = "Outstanding! You are a vocabulary master and have fully grasped the message of the song.";
+                fbMsg.classList.add('text-green-300');
+            } else if (overall >= 70) {
+                percDiv.classList.add('text-blue-400');
+                fbMsg.innerText = "Great job! You have a solid understanding, with just a little room for review.";
+                fbMsg.classList.add('text-blue-300');
+            } else {
+                percDiv.classList.add('text-yellow-400');
+                fbMsg.innerText = "Good effort! Keep practicing to improve your vocabulary retention.";
+                fbMsg.classList.add('text-yellow-300');
+            }
+
+            // Draw Chart
+            const ctx = document.getElementById('resultsChart').getContext('2d');
+            if(window.myChart) window.myChart.destroy();
+            window.myChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Song Activity (Correct)', 'Song (Incorrect)', 'Memo 1 (Found)', 'Memo 1 (Missed)', 'Memo 2 (Found)', 'Memo 2 (Missed)'],
+                    datasets: [{
+                        label: 'Performance Breakdown',
+                        data: [sCorrect, sTotal - sCorrect, mMatched, mTotal - mMatched, m2Matched, m2Total - m2Matched],
+                        backgroundColor: [
+                            'rgba(34, 197, 94, 0.7)', // Green
+                            'rgba(239, 68, 68, 0.7)', // Red
+                            'rgba(59, 130, 246, 0.7)', // Blue
+                            'rgba(234, 179, 8, 0.7)',  // Yellow
+                            'rgba(168, 85, 247, 0.7)', // Purple
+                            'rgba(236, 72, 153, 0.7)'  // Pink
+                        ],
+                        borderColor: [
+                            'rgba(34, 197, 94, 1)',
+                            'rgba(239, 68, 68, 1)',
+                            'rgba(59, 130, 246, 1)',
+                            'rgba(234, 179, 8, 1)',
+                            'rgba(168, 85, 247, 1)',
+                            'rgba(236, 72, 153, 1)'
+                        ],
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.1)' }, ticks: { color: '#ccc' } },
+                        x: { grid: { color: 'rgba(255,255,255,0.1)' }, ticks: { color: '#ccc' } }
+                    },
+                    plugins: {
+                        legend: { labels: { color: '#fff' } }
+                    }
+                }
+            });
+
+            // 8 Recommendations Logic
+            const recs = [];
+            if(songPercent < 100) recs.push("Review the lyrics of 'Heal the World' focusing on context clues for missing words.");
+            else recs.push("Excellent context deduction! Try reading an article about global peace to expand on this topic.");
+            
+            if(state.version === 'A') recs.push("You used dropdown choices. For a bigger challenge next time, try Version B to practice typing the words.");
+            else if(state.version === 'B') recs.push("Good job using the word bank! Next time, try Version C for the ultimate challenge without clues.");
+            else recs.push("You completed the hardest version! Keep trusting your English instincts.");
+
+            if(state.memoScore.moves > 45 || state.memo2Score.moves > 25) recs.push("To improve memory recall in the Memory Games, try saying the words out loud as you flip the cards.");
+            else recs.push("Your memory skills are sharp! You matched the vocabulary words very efficiently.");
+
+            recs.push("Listen to the song again without reading the lyrics to practice auditory comprehension.");
+            recs.push("Write three of your own sentences using the new vocabulary (e.g., 'joyful', 'heavenly', 'spirits').");
+            recs.push("Use the built-in dictionary technique on other English media to build your personal word bank.");
+            recs.push("Discuss the social themes of the song (peace, helping others) with a classmate in English.");
+            recs.push("Review the metacognitive reflection you wrote to understand your own learning process better.");
+
+            document.getElementById('recommendations-list').innerHTML = recs.map(r => `
+                <li class="bg-gray-800 p-4 rounded border-l-4 border-futuristic-accent shadow-md text-sm text-gray-200">
+                    ${r}
+                </li>
+            `).join('');
+        }
+
+    </script>
+</body>
+</html>
